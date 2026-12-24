@@ -99,7 +99,7 @@ small{color:#bbb}
 
   <div id="productsList">Se încarcă produsele...</div>
 </div>
-\n<div class="card">
+<div class="card">
 <h2>Portofoliu existent</h2>
 <div id="items">Se încarcă...</div>
 <button class="secondary" id="logoutBtn">Deconectare</button>
@@ -404,6 +404,28 @@ function renderProductPhotoChoices() {
     cover.className = url === workingProductCover ? "" : "secondary";
     cover.textContent = url === workingProductCover ? "Fotografie principală" : "Setează coperta";
     cover.onclick = () => { workingProductCover = url; renderProductPhotoChoices(); };
+    const moveLeft = document.createElement('button');
+    moveLeft.type = "button";
+    moveLeft.className = "secondary";
+    moveLeft.textContent = "← Mută înainte";
+    moveLeft.disabled = index === 0;
+    moveLeft.onclick = () => {
+      if (index === 0) return;
+      [workingProductPhotos[index - 1], workingProductPhotos[index]] =
+        [workingProductPhotos[index], workingProductPhotos[index - 1]];
+      renderProductPhotoChoices();
+    };
+    const moveRight = document.createElement('button');
+    moveRight.type = "button";
+    moveRight.className = "secondary";
+    moveRight.textContent = "Mută după →";
+    moveRight.disabled = index === workingProductPhotos.length - 1;
+    moveRight.onclick = () => {
+      if (index >= workingProductPhotos.length - 1) return;
+      [workingProductPhotos[index + 1], workingProductPhotos[index]] =
+        [workingProductPhotos[index], workingProductPhotos[index + 1]];
+      renderProductPhotoChoices();
+    };
     const remove = document.createElement('button');
     remove.type = "button";
     remove.className = "secondary";
@@ -413,7 +435,7 @@ function renderProductPhotoChoices() {
       if (workingProductCover === url) workingProductCover = workingProductPhotos[0] || "";
       renderProductPhotoChoices();
     };
-    row.append(img, cover, remove);
+    row.append(img, cover, moveLeft, moveRight, remove);
     host.appendChild(row);
   });
 }
@@ -580,7 +602,8 @@ $('saveProductBtn').onclick = async () => {
       disponibilitate:$('pAvailability').value,
       seo_titlu:$('pSeoTitle').value.trim() || null,
       seo_descriere:$('pSeoDescription').value.trim() || null,
-      alt_text:$('pAltText').value.trim() || null
+      alt_text:$('pAltText').value.trim() || null,
+      actualizat_la: new Date().toISOString()
     };
 
     let result;
@@ -601,7 +624,7 @@ $('saveProductBtn').onclick = async () => {
     save.disabled = false;
   }
 };
-\nconst {data:{session}}=await supabase.auth.getSession();
+const {data:{session}}=await supabase.auth.getSession();
 if(session)await showPanel();
 </script>
 </body>
